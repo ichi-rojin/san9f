@@ -1,0 +1,37 @@
+<!-- File: index.html -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>MVP0 歴史シミュレーター実験装置</title>
+  <style>
+    body { font-family: monospace; margin: 0; padding: 8px; background: #1e1e1e; color: #ddd; }
+    #controls { margin-bottom: 8px; }
+    #controls input, #controls button { font-family: monospace; font-size: 13px; margin-right: 4px; }
+    #stats { background: #2d2d2d; padding: 8px; margin-bottom: 8px; white-space: pre; border: 1px solid #444; }
+    #log { background: #000; padding: 8px; height: 70vh; overflow-y: scroll; white-space: pre-wrap; font-size: 13px; line-height: 1.5; border: 1px solid #444; }
+    .turn { color: #888; }
+    .betray { color: #ff6b6b; }
+    .independ { color: #ffd93d; }
+    .recruit { color: #6bcb77; }
+    .destroy { color: #ff4757; }
+    .battle { color: #74b9ff; }
+    .death { color: #b2bec3; }
+  </style>
+</head>
+<body>
+  <div id="controls">
+    seed: <input id="seed" type="number" value="1" />
+    <button id="reset">リセット(再生成)</button>
+    speed:
+    <button data-speed="500">遅</button>
+    <button data-speed="100">中</button>
+    <button data-speed="20">速</button>
+    <button data-speed="0">瞬間(100旬一括)</button>
+    <button id="pause">一時停止/再開</button>
+  </div>
+  <div id="stats">集計待機中...</div>
+  <div id="log"></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
