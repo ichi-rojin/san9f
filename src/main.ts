@@ -1,7 +1,7 @@
 // File: src/main.ts
 import { World } from "./world";
 import { renderEvents } from "./log";
-import { GameEvent } from "./types";
+import { GameEvent, EventKind, ReasonType } from "./types";
 
 const MAX_TURN = 100;
 
@@ -19,7 +19,7 @@ let paused = false;
 
 function appendLog(events: GameEvent[]): void {
   if (events.length === 0) return;
-  logDiv.innerHTML += renderEvents(events);
+  logDiv.innerHTML += renderEvents(events, world.chars, world.factions);
   logDiv.scrollTop = logDiv.scrollHeight;
 }
 
@@ -76,7 +76,18 @@ function reset(): void {
   const seed = parseInt(seedInput.value, 10) || 1;
   world = new World(seed);
   logDiv.innerHTML = "";
-  appendLog([{ turn: 0, kind: 5, text: `=== seed ${seed} で世界生成。勢力${world.aliveFactionCount()} / 武将${world.aliveCharCount()} ===` } as GameEvent]);
+  // システムメッセージは text 直書き。composeText は text!=="" を素通しする。
+  appendLog([
+    {
+      turn: 0,
+      kind: EventKind.Battle,
+      actorId: null,
+      targetId: null,
+      reason: ReasonType.None,
+      reasonTargetId: null,
+      text: `=== seed ${seed} で世界生成。勢力${world.aliveFactionCount()} / 武将${world.aliveCharCount()} ===`,
+    },
+  ]);
   showStats(false);
   runTimed();
 }

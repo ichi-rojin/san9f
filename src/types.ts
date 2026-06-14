@@ -56,14 +56,30 @@ export const enum EventKind {
   Execute,
 }
 
+// 行動の「なぜ」を表す語彙。関係3軸＋性格に対応づける。
+// 傑士回顧録・年代記・噂のすべてが参照する共通言語。
+export const enum ReasonType {
+  None,
+  Grudge,          // 遺恨から(→ 攻撃・離反)
+  LostObligation,  // 恩義を失って(→ 独立・離反)
+  Ambition,        // 野心から(→ 独立)
+  Loyalty,         // 義理立てして(→ 残留)
+  Affinity,        // 好感から(→ 勧誘・寝返り先選択)
+  Starvation,      // 食料難から(→ 略奪・餓死)
+  Cruelty,         // 残虐さから(→ 処刑)
+  Opportunity,     // 好機を見て(→ 略奪・攻撃)
+  PowerSeek,       // より強い勢力を求めて(→ 寝返り)
+  KinRevenge,      // 縁者の仇討ち(→ 攻撃。最重要の物語要素)
+}
+
 export interface GameEvent {
   turn: number;
   kind: EventKind;
-  actorId: Id | null;        // 追加: 行動主体
-  targetId: Id | null;       // 追加: 対象
-  reason: ReasonType;        // 追加
-  reasonTargetId: Id | null; // 追加
-  text: string;              // フォールバック用に残すが、log.ts側で再生成可能にする
+  actorId: Id | null;        // 行動主体
+  targetId: Id | null;       // 対象
+  reason: ReasonType;        // 行動の動機
+  reasonTargetId: Id | null; // 理由が指す相手(KinRevengeなら殺された縁者ID等)
+  text: string;              // 空ならlog.ts側で因果文を組み立てる(段階移行用)
 }
 
 export interface Stats {
@@ -87,22 +103,8 @@ export const enum ActionKind {
 export interface Decision {
   charId: Id;
   kind: ActionKind;
-  targetCharId: Id | null;
-  targetFactionId: Id | null;
-  reason: ReasonType;        // 追加: 支配的要因
-  reasonTargetId: Id | null; // 追加: 理由が指す相手（KinRevengeなら殺された縁者ID等）
-}
-
-export const enum ReasonType {
-  None,
-  Grudge,          // 遺恨から（→ 攻撃・離反）
-  LostObligation,  // 恩義を失って（→ 独立・離反）
-  Ambition,        // 野心から（→ 独立）
-  Loyalty,         // 義理立てして（→ 残留）
-  Affinity,        // 好感から（→ 勧誘・寝返り先選択）
-  Starvation,      // 食料難から（→ 略奪）
-  Cruelty,         // 残虐さから（→ 処刑）
-  Opportunity,     // 好機を見て（→ 略奪・攻撃）
-  PowerSeek,       // より強い勢力を求めて（→ 寝返り）
-  KinRevenge,      // 縁者の仇討ち（→ 攻撃。最重要の物語要素）
+  targetCharId: Id | null;    // 攻撃/勧誘/略奪/寝返り先の対象武将
+  targetFactionId: Id | null; // 寝返り先勢力
+  reason: ReasonType;         // 支配的要因
+  reasonTargetId: Id | null;  // 理由が指す相手(KinRevengeなら殺された縁者ID等)
 }
