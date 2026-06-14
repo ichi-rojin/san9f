@@ -7,6 +7,7 @@ import {
   CharState,
   Id,
 } from "./types";
+import { BASES } from "./geo";
 
 const SURNAMES = ["趙", "李", "王", "張", "劉", "陳", "楊", "黄", "周", "呉", "徐", "孫", "馬", "朱", "胡"];
 const GIVENS = ["雲", "信", "覇", "剛", "智", "勇", "明", "達", "賢", "烈", "豪", "謙", "義", "忠", "策"];
@@ -46,6 +47,8 @@ export function createWorldData(seed: number): WorldSeedData {
       morale: randInt(rng, 60, 90),
       food: randInt(rng, 40, 100),
       factionId: null,
+      // 本拠地は仮割り当て。勢力配分後に君主の拠点へ寄せ直す。
+      homeBaseId: randInt(rng, 0, BASES.length - 1),
       state: CharState.Active,
       kinIds: [],
     });
@@ -71,6 +74,7 @@ export function createWorldData(seed: number): WorldSeedData {
   );
   const leaders = sorted.slice(0, FACTION_COUNT);
 
+  // 各勢力の本拠地。拠点を重複なく君主へ割り当てる。
   for (let f = 0; f < FACTION_COUNT; f++) {
     const leaderId = leaders[f];
     factions.set(f, {
@@ -80,15 +84,25 @@ export function createWorldData(seed: number): WorldSeedData {
       memberIds: [leaderId],
       alive: true,
     });
-    chars.get(leaderId)!.factionId = f;
+    const leader = chars.get(leaderId)!;
+    leader.factionId = f;
+    // 勢力ごとに別拠点を本拠に。f 番目の拠点を君主の本拠とする。
+    leader.homeBaseId = f % BASES.length;
   }
 
   // 残り武将を各勢力へ配分。一部は無所属のまま残す。
+  // 所属した武将は、その勢力の君主の本拠地に寄せる(勢力=同一拠点の集まりとして見せる)。
   const rest = allIds.filter((id) => !leaders.includes(id));
   for (const id of rest) {
-    if (rng() < 0.2) continue; // 20%は無所属(放浪)
+    if (rng() < 0.2) {
+      // 20%は無所属(放浪)。本拠は残りの拠点からランダム(交易路や関所など)。
+      chars.get(id)!.homeBaseId = randInt(rng, 0, BASES.length - 1);
+      continue;
+    }
     const f = randInt(rng, 0, FACTION_COUNT - 1);
-    chars.get(id)!.factionId = f;
+    const c = chars.get(id)!;
+    c.factionId = f;
+    c.homeBaseId = chars.get(factions.get(f)!.leaderId)!.homeBaseId;
     factions.get(f)!.memberIds.push(id);
   }
 

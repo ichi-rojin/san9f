@@ -26,6 +26,7 @@ export interface Character {
   morale: number;    // 士気 0-100
   food: number;      // 保有食料(日数)
   factionId: Id | null;
+  homeBaseId: Id;    // 本拠地。MVP0では固定ラベル(移動・争奪なし)。
   state: CharState;
   kinIds: Id[];      // 縁者(親子/兄弟/盟友) 双方向リンク
 }

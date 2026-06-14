@@ -1,7 +1,12 @@
 // File: src/main.ts
 import { World } from "./world";
-import { renderEvents } from "./log";
-import { GameEvent, EventKind, ReasonType } from "./types";
+import {
+  renderEvents,
+  renderTurnHeader,
+  renderTurnSummary,
+} from "./log";
+import { renderGazetteer } from "./geo";
+import { GameEvent } from "./types";
 
 const MAX_TURN = 100;
 
@@ -17,16 +22,30 @@ let timer: number | null = null;
 let speed = 100;
 let paused = false;
 
-function appendLog(events: GameEvent[]): void {
-  if (events.length === 0) return;
-  logDiv.innerHTML += renderEvents(events, world.chars, world.factions);
+// 生のHTML文字列を末尾に追記する低レベル関数。
+function append(html: string): void {
+  if (!html) return;
+  logDiv.innerHTML += html;
   logDiv.scrollTop = logDiv.scrollHeight;
+}
+
+// 1旬分を「ヘッダー → イベント → 旬末サマリー」の塊として描画する。
+// これにより旬の区切り(B)と毎旬の全体俯瞰(D)が常にセットで出る。
+function renderTurnBlock(turn: number, events: GameEvent[]): void {
+  let block = renderTurnHeader(turn);
+  if (events.length > 0) {
+    block += renderEvents(events, world.chars, world.factions);
+  } else {
+    block += `<span class="quiet">この旬、目立った動きはなかった</span>\n`;
+  }
+  block += renderTurnSummary(turn, world.chars, world.factions);
+  append(block);
 }
 
 function showStats(final: boolean): void {
   const s = world.stats;
   statsDiv.textContent =
-    `${final ? "=== 100旬 終了 集計 ===" : "進行中..."}\n` +
+    `${final ? "=== 集計(終了) ===" : "進行中..."}\n` +
     `経過: ${world.turn}旬\n` +
     `現存勢力数: ${world.aliveFactionCount()}\n` +
     `生存武将数: ${world.aliveCharCount()}\n` +
@@ -44,10 +63,16 @@ function stopTimer(): void {
   }
 }
 
+function stepAndRender(): void {
+  const turn = world.turn + 1;
+  const events = world.step();
+  renderTurnBlock(turn, events);
+}
+
 function runInstant(): void {
   stopTimer();
   while (world.turn < MAX_TURN) {
-    appendLog(world.step());
+    stepAndRender();
   }
   showStats(true);
 }
@@ -65,7 +90,7 @@ function runTimed(): void {
       showStats(true);
       return;
     }
-    appendLog(world.step());
+    stepAndRender();
     showStats(false);
   }, speed);
 }
@@ -76,18 +101,13 @@ function reset(): void {
   const seed = parseInt(seedInput.value, 10) || 1;
   world = new World(seed);
   logDiv.innerHTML = "";
-  // システムメッセージは text 直書き。composeText は text!=="" を素通しする。
-  appendLog([
-    {
-      turn: 0,
-      kind: EventKind.Battle,
-      actorId: null,
-      targetId: null,
-      reason: ReasonType.None,
-      reasonTargetId: null,
-      text: `=== seed ${seed} で世界生成。勢力${world.aliveFactionCount()} / 武将${world.aliveCharCount()} ===`,
-    },
-  ]);
+
+  // 起動時の固定演出。地誌一覧(A)→世界生成告知の順。
+  append(
+    `<span class="boot">=== seed ${seed} で世界生成。勢力${world.aliveFactionCount()} / 武将${world.aliveCharCount()} ===</span>\n`
+  );
+  append(renderGazetteer());
+
   showStats(false);
   runTimed();
 }

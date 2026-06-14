@@ -13,6 +13,7 @@ import { createRng } from "./rng";
 import { decide } from "./ai";
 import { execute, upkeep, resolveFactions } from "./systems";
 import { emptyStats } from "./weights";
+import { toCalendar, Calendar } from "./log";
 
 // 状態と「進める」操作を束ねる唯一のクラス。
 export class World {
@@ -44,6 +45,11 @@ export class World {
     events.push(...resolveFactions(this.chars, this.factions, this.turn, this.stats));
 
     return events;
+  }
+
+  // 現在の旬を暦に変換して返す。表示層から暦計算を切り離すためのファサード。
+  calendar(): Calendar {
+    return toCalendar(this.turn);
   }
 
   aliveFactionCount(): number {
